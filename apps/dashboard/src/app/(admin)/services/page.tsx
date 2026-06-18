@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import {
   Search,
   Loader2,
   AlertCircle,
+  Pencil,
 } from "lucide-react";
 import { servicesApi } from "@/lib/api/services";
 import { clientsApi } from "@/lib/api/clients";
@@ -46,7 +47,14 @@ const BILLING_CYCLES = [
   { value: "SemiAnnually", label: "Semi-Annually" },
   { value: "Annually", label: "Annually" },
   { value: "Biennially", label: "Biennially" },
+  { value: "Triennially", label: "Triennially" },
 ];
+
+function defaultNextDueDate() {
+  const d = new Date();
+  d.setMonth(d.getMonth() + 1);
+  return d.toISOString().split("T")[0];
+}
 
 export default function AdminServicesPage() {
   const qc = useQueryClient();
@@ -56,11 +64,21 @@ export default function AdminServicesPage() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // ── Edit service ──────────────────────────────────────────────────────
+  const [editOpen, setEditOpen] = useState(false);
+  const [editSvc, setEditSvc] = useState<any | null>(null);
+  const [editForm, setEditForm] = useState({ status: "", domain: "", nextDueDate: "", billingCycle: "", amount: "" });
+  const [editError, setEditError] = useState<string | null>(null);
+
   const [form, setForm] = useState({
     clientId: "",
     productId: "",
     billingCycle: "Monthly",
-    nextDueDate: "",
+    currency: "USD",
+    amount: "",
+    setupFee: "",
+    domain: "",
+    nextDueDate: defaultNextDueDate(),
     notes: "",
   });
 
@@ -86,22 +104,72 @@ export default function AdminServicesPage() {
     enabled: open,
   });
 
+  const editMutation = useMutation({
+    mutationFn: () =>
+      servicesApi.update(editSvc!.id, {
+        status: editForm.status || undefined,
+        domain: editForm.domain || undefined,
+        nextDueDate: editForm.nextDueDate
+        ? new Date(editForm.nextDueDate + "T00:00:00.000Z").toISOString()
+        : undefined,
+        billingCycle: editForm.billingCycle || undefined,
+        amount: editForm.amount ? parseFloat(editForm.amount) : undefined,
+      } as any),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-services"] });
+      setEditOpen(false);
+      setEditSvc(null);
+      setEditError(null);
+    },
+    onError: (e: Error) => setEditError(e.message),
+  });
+
+  function openEdit(svc: any) {
+    setEditForm({
+      status: svc.status ?? "",
+      domain: svc.domain ?? "",
+      nextDueDate: svc.nextDueDate ? new Date(svc.nextDueDate).toISOString().split("T")[0] : "",
+      billingCycle: svc.billingCycle ?? "",
+      amount: svc.amount != null ? String(svc.amount) : "",
+    });
+    setEditSvc(svc);
+    setEditError(null);
+    setEditOpen(true);
+  }
+
+  const services: any[] = (data as any)?.data ?? [];
+  const clients = clientsData?.data ?? [];
+  const products = (productsData as any)?.data ?? [];
+
+  // Auto-populate price when product or billing cycle changes
+  const selectedProduct = products.find((p: any) => p.id === form.productId);
+  const selectedPricing = selectedProduct?.pricing?.find(
+    (pr: any) => pr.billingCycle === form.billingCycle
+  );
+
   const createMutation = useMutation({
-    mutationFn: () => servicesApi.create(form),
+    mutationFn: () =>
+      servicesApi.create({
+        clientId: form.clientId,
+        productId: form.productId,
+        billingCycle: form.billingCycle,
+        currency: form.currency || "USD",
+        amount: form.amount ? parseFloat(form.amount) : (selectedPricing?.price ?? 0),
+        setupFee: form.setupFee ? parseFloat(form.setupFee) : (selectedPricing?.setupFee ?? 0),
+        domain: form.domain || undefined,
+        nextDueDate: form.nextDueDate || defaultNextDueDate(),
+        notes: form.notes || undefined,
+      }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-services"] });
       setOpen(false);
-      setForm({ clientId: "", productId: "", billingCycle: "Monthly", nextDueDate: "", notes: "" });
+      setForm({ clientId: "", productId: "", billingCycle: "Monthly", currency: "USD", amount: "", setupFee: "", domain: "", nextDueDate: defaultNextDueDate(), notes: "" });
       setError(null);
     },
     onError: (err: Error) => {
       setError(err.message ?? "Failed to create service");
     },
   });
-
-  const services: any[] = (data as any)?.data ?? [];
-  const clients = clientsData?.data ?? [];
-  const products = (productsData as any)?.data ?? [];
 
   const filtered = search
     ? services.filter(
@@ -163,11 +231,12 @@ export default function AdminServicesPage() {
 
       <Card>
         <CardHeader className="pb-3 border-b">
-          <div className="hidden sm:grid grid-cols-[1fr_1fr_120px_120px] gap-4 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          <div className="hidden sm:grid grid-cols-[1fr_1fr_120px_120px_48px] gap-4 text-xs font-medium text-muted-foreground uppercase tracking-wide">
             <span>Client / Product</span>
             <span>Domain</span>
             <span>Status</span>
             <span>Next Due</span>
+            <span></span>
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -196,7 +265,7 @@ export default function AdminServicesPage() {
               {filtered.map((svc) => (
                 <div
                   key={svc.id}
-                  className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_120px_120px] gap-2 px-6 py-4 hover:bg-muted/30 transition-colors"
+                  className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_120px_120px_48px] gap-2 px-6 py-4 hover:bg-muted/30 transition-colors items-center"
                 >
                   <div>
                     <p className="font-medium text-sm">
@@ -217,6 +286,11 @@ export default function AdminServicesPage() {
                       ? new Date(svc.nextDueDate).toLocaleDateString()
                       : "—"}
                   </p>
+                  <div className="self-center flex justify-end">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(svc)} title="Edit service">
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -224,7 +298,7 @@ export default function AdminServicesPage() {
         </CardContent>
       </Card>
 
-      {/* Add Service Dialog */}
+      {/* ══ ADD SERVICE DIALOG ═══════════════════════════════════════════════ */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -260,7 +334,17 @@ export default function AdminServicesPage() {
               </Label>
               <Select
                 value={form.productId}
-                onValueChange={(v) => setForm((p) => ({ ...p, productId: v }))}
+                onValueChange={(v) => {
+                  const prod = products.find((p: any) => p.id === v);
+                  const pricing = prod?.pricing?.find((pr: any) => pr.billingCycle === form.billingCycle);
+                  setForm((p) => ({
+                    ...p,
+                    productId: v,
+                    amount: pricing ? String(pricing.price) : p.amount,
+                    setupFee: pricing?.setupFee ? String(pricing.setupFee) : p.setupFee,
+                    currency: pricing?.currency ?? p.currency,
+                  }));
+                }}
               >
                 <SelectTrigger id="svc-product">
                   <SelectValue placeholder="Select product…" />
@@ -279,7 +363,16 @@ export default function AdminServicesPage() {
               <Label htmlFor="svc-cycle">Billing Cycle</Label>
               <Select
                 value={form.billingCycle}
-                onValueChange={(v) => setForm((p) => ({ ...p, billingCycle: v }))}
+                onValueChange={(v) => {
+                  const pricing = selectedProduct?.pricing?.find((pr: any) => pr.billingCycle === v);
+                  setForm((p) => ({
+                    ...p,
+                    billingCycle: v,
+                    amount: pricing ? String(pricing.price) : p.amount,
+                    setupFee: pricing?.setupFee ? String(pricing.setupFee) : p.setupFee,
+                    currency: pricing?.currency ?? p.currency,
+                  }));
+                }}
               >
                 <SelectTrigger id="svc-cycle">
                   <SelectValue />
@@ -292,6 +385,49 @@ export default function AdminServicesPage() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+
+            {/* Price — auto-filled from product pricing, editable */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="svc-amount">
+                  Amount <span className="text-destructive">*</span>
+                  {selectedPricing && (
+                    <span className="text-xs font-normal text-muted-foreground ml-1">(auto-filled)</span>
+                  )}
+                </Label>
+                <Input
+                  id="svc-amount"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  placeholder={selectedPricing ? String(selectedPricing.price) : "0.00"}
+                  value={form.amount}
+                  onChange={(e) => setForm((p) => ({ ...p, amount: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="svc-setup">Setup Fee</Label>
+                <Input
+                  id="svc-setup"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  placeholder="0.00"
+                  value={form.setupFee}
+                  onChange={(e) => setForm((p) => ({ ...p, setupFee: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="svc-domain">Domain / Hostname</Label>
+              <Input
+                id="svc-domain"
+                placeholder="e.g. example.com"
+                value={form.domain}
+                onChange={(e) => setForm((p) => ({ ...p, domain: e.target.value }))}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -321,6 +457,67 @@ export default function AdminServicesPage() {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
               Create Service
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ══ EDIT SERVICE DIALOG ══════════════════════════════════════════════ */}
+      <Dialog open={editOpen} onOpenChange={(o) => { if (!o) { setEditOpen(false); setEditSvc(null); setEditError(null); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Service — {editSvc?.domain ?? editSvc?.product?.name ?? ""}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <Label>Status</Label>
+              <Select value={editForm.status} onValueChange={(v) => setEditForm((p) => ({ ...p, status: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Active">Active</SelectItem>
+                  <SelectItem value="Pending">Pending</SelectItem>
+                  <SelectItem value="Suspended">Suspended</SelectItem>
+                  <SelectItem value="Terminated">Terminated</SelectItem>
+                  <SelectItem value="Cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Billing Cycle</Label>
+              <Select value={editForm.billingCycle} onValueChange={(v) => setEditForm((p) => ({ ...p, billingCycle: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {BILLING_CYCLES.map((b) => <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Amount</Label>
+                <Input type="number" min={0} step="0.01"
+                  value={editForm.amount}
+                  onChange={(e) => setEditForm((p) => ({ ...p, amount: e.target.value }))}
+                  placeholder="0.00" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Domain / Hostname</Label>
+                <Input value={editForm.domain}
+                  onChange={(e) => setEditForm((p) => ({ ...p, domain: e.target.value }))}
+                  placeholder="e.g. example.com" />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Next Due Date</Label>
+              <Input type="date" value={editForm.nextDueDate}
+                onChange={(e) => setEditForm((p) => ({ ...p, nextDueDate: e.target.value }))} />
+            </div>
+            {editError && <p className="text-sm text-destructive bg-destructive/10 border border-destructive/30 px-3 py-2 rounded">{editError}</p>}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={() => editMutation.mutate()} disabled={editMutation.isPending}>
+              {editMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Save Changes
             </Button>
           </DialogFooter>
         </DialogContent>

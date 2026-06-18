@@ -47,8 +47,12 @@ export const clientsApi = {
     return apiClient.post(`/clients/${id}/activate`);
   },
 
-  adjustCredit(id: string, amount: number): Promise<{ balance: number }> {
-    return apiClient.post(`/clients/${id}/credit`, { amount });
+  adjustCredit(id: string, amount: number, reason: string): Promise<{ creditBalance: number }> {
+    return apiClient.patch(`/clients/${id}/credit`, { amount, reason });
+  },
+
+  getCreditHistory(id: string): Promise<{ id: string; amount: number; balanceBefore: number; balanceAfter: number; type: string; reason: string; actorName: string | null; createdAt: string }[]> {
+    return apiClient.get(`/clients/${id}/credit-history`);
   },
 
   addNote(id: string, data: { content: string; sticky?: boolean }): Promise<{ id: string; content: string }> {

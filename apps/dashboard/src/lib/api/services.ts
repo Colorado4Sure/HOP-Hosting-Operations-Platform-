@@ -5,7 +5,12 @@ export interface CreateServiceData {
   clientId: string;
   productId: string;
   billingCycle?: string;
-  registrationDate?: string;
+  currency?: string;
+  amount?: number;
+  setupFee?: number;
+  domain?: string;
+  username?: string;
+  password?: string;
   nextDueDate?: string;
   notes?: string;
 }
@@ -18,6 +23,9 @@ export const servicesApi = {
     status?: string;
   }) =>
     apiClient.get<{ data: Service[]; meta: unknown }>("/services", { params }),
+
+  listMine: () =>
+    apiClient.get<{ data: Service[]; meta: unknown }>("/services/mine"),
 
   get: (id: string) => apiClient.get<Service>(`/services/${id}`),
 
@@ -47,7 +55,7 @@ export const servicesApi = {
   ) => apiClient.post<Service>(`/services/${id}/change-package`, data),
 
   update: (id: string, data: Partial<Service>) =>
-    apiClient.patch<Service>(`/services/${id}`, data),
+    apiClient.put<Service>(`/services/${id}`, data),
 
   getProvisioningJobs: (id: string) =>
     apiClient.get<unknown[]>(`/services/${id}/jobs`),

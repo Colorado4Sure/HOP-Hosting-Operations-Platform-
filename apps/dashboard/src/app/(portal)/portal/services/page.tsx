@@ -20,7 +20,7 @@ const statusColors: Record<string, string> = {
 export default function PortalServicesPage() {
   const { data: servicesData, isLoading: servicesLoading } = useQuery({
     queryKey: ['my-services'],
-    queryFn: () => servicesApi.list(),
+    queryFn: () => servicesApi.listMine(),
   });
 
   const { data: domainsData, isLoading: domainsLoading } = useQuery({

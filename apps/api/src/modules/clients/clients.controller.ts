@@ -88,10 +88,19 @@ export class ClientsController {
   @Patch(':id/credit')
   adjustCredit(
     @Param('id') id: string,
-    @Body() body: { amount: number },
+    @Body() body: { amount: number; reason: string },
     @CurrentUser() user: JwtPayload,
+    @Request() req: any,
   ) {
-    return this.clientsService.adjustCredit(id, body.amount, user.sub);
+    const actorName = `${req.user.firstName ?? ''} ${req.user.lastName ?? ''}`.trim() || user.email;
+    return this.clientsService.adjustCredit(id, body.amount, user.sub, body.reason, actorName);
+  }
+
+  @ApiOperation({ summary: 'Get client credit transaction history' })
+  @Permissions('clients:read')
+  @Get(':id/credit-history')
+  getCreditHistory(@Param('id') id: string) {
+    return this.clientsService.getCreditHistory(id);
   }
 
   @ApiOperation({ summary: 'List client groups' })

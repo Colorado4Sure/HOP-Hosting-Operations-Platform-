@@ -35,6 +35,10 @@ export class ProductsService {
     return this.prisma.productGroup.update({ where: { id }, data });
   }
 
+  async deleteProductGroup(id: string) {
+    return this.prisma.productGroup.delete({ where: { id } });
+  }
+
   // â”€â”€â”€ Products â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   async listProducts(params: {
@@ -51,7 +55,7 @@ export class ProductsService {
 
     const where: Prisma.ProductWhereInput = {
       ...(status ? { status: status as any } : {}),
-      ...(groupId ? { groupId } : {}),
+      ...(groupId ? { groups: { some: { id: groupId } } } : {}),
       ...(search
         ? { name: { contains: search, mode: "insensitive" as const } }
         : {}),
@@ -61,7 +65,7 @@ export class ProductsService {
       this.prisma.product.findMany({
         where,
         include: {
-          group: true,
+          groups: true,
           pricing: true,
           configurableOptions: { include: { values: true } },
         },
@@ -89,7 +93,7 @@ export class ProductsService {
     const product = await this.prisma.product.findUnique({
       where: { id },
       include: {
-        group: true,
+        groups: true,
         pricing: true,
         configurableOptions: { include: { values: true } },
       },
@@ -99,7 +103,7 @@ export class ProductsService {
   }
 
   async createProduct(data: {
-    groupId?: string;
+    groupIds?: string[];
     name: string;
     description?: string;
     type?: string;
@@ -116,11 +120,12 @@ export class ProductsService {
     }[];
     configurableOptions?: any[];
   }) {
-    const { pricing, configurableOptions, ...productData } = data;
+    const { pricing, configurableOptions, groupIds, ...productData } = data;
 
     const product = await this.prisma.product.create({
       data: {
         ...productData,
+        ...(groupIds?.length ? { groups: { connect: groupIds.map((id) => ({ id })) } } : {}),
         ...(pricing ? { pricing: { create: pricing } } : {}),
         ...(configurableOptions
           ? {
@@ -134,6 +139,7 @@ export class ProductsService {
           : {}),
       } as any,
       include: {
+        groups: true,
         pricing: true,
         configurableOptions: { include: { values: true } },
       },
@@ -145,7 +151,7 @@ export class ProductsService {
   async updateProduct(
     id: string,
     data: Partial<{
-      groupId: string;
+      groupIds: string[];
       name: string;
       description: string;
       type: string;
@@ -156,7 +162,17 @@ export class ProductsService {
       stockLevel: number;
     }>,
   ) {
-    return this.prisma.product.update({ where: { id }, data: data as any });
+    const { groupIds, ...rest } = data;
+    return this.prisma.product.update({
+      where: { id },
+      data: {
+        ...rest,
+        ...(groupIds !== undefined
+          ? { groups: { set: groupIds.map((gid) => ({ id: gid })) } }
+          : {}),
+      } as any,
+      include: { groups: true, pricing: true },
+    });
   }
 
   async deleteProduct(id: string) {

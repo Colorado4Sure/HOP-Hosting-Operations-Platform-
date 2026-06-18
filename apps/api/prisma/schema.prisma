@@ -278,12 +278,31 @@ model Client {
   services      Service[]
   domains       Domain[]
   tickets       Ticket[]
-  creditNotes   CreditNote[]
-  affiliate     Affiliate?
+  creditNotes         CreditNote[]
+  affiliate           Affiliate?
+  creditTransactions  CreditTransaction[]
 
   @@index([email])
   @@index([status])
   @@map("clients")
+}
+
+model CreditTransaction {
+  id            String   @id @default(uuid())
+  clientId      String
+  amount        Float
+  balanceBefore Float
+  balanceAfter  Float
+  type          String   // "add" | "deduct" | "adjustment"
+  reason        String
+  actorId       String
+  actorName     String?
+  createdAt     DateTime @default(now())
+
+  client        Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@map("credit_transactions")
 }
 
 model ClientAddress {
@@ -374,7 +393,6 @@ model ProductGroup {
 
 model Product {
   id              String       @id @default(uuid())
-  groupId         String?
   name            String
   description     String?
   type            String       @default("Other")
@@ -386,7 +404,7 @@ model Product {
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  group           ProductGroup? @relation(fields: [groupId], references: [id])
+  groups          ProductGroup[]
   pricing         ProductPricing[]
   configurableOptions ConfigurableOption[]
   services        Service[]

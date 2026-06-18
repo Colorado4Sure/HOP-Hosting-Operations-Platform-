@@ -31,7 +31,12 @@ interface LineItem {
 }
 
 const BILLING_CYCLES = [
-  "Monthly", "Quarterly", "Semi-Annually", "Annually", "Biennially", "Triennially",
+  { value: "Monthly", label: "Monthly" },
+  { value: "Quarterly", label: "Quarterly" },
+  { value: "SemiAnnually", label: "Semi-Annually" },
+  { value: "Annually", label: "Annually" },
+  { value: "Biennially", label: "Biennially" },
+  { value: "Triennially", label: "Triennially" },
 ];
 
 const newLine = (): LineItem => ({ description: "", quantity: 1, unitPrice: 0 });
@@ -217,7 +222,7 @@ export default function NewInvoicePage() {
                     </SelectTrigger>
                     <SelectContent>
                       {BILLING_CYCLES.map((c) => (
-                        <SelectItem key={c} value={c}>{c}</SelectItem>
+                        <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

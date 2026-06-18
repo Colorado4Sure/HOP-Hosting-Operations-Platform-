@@ -13,11 +13,10 @@ export interface Product {
   name: string;
   description?: string;
   type: string;
-  groupId?: string;
+  groups?: ProductGroup[];
   status: string;
   createdAt: string;
   pricing?: ProductPricing[];
-  group?: ProductGroup | null;
 }
 
 export interface ProductGroup {
@@ -60,7 +59,7 @@ export interface CreateProductPayload {
   description?: string;
   type?: string;
   status?: string;
-  groupId?: string;
+  groupIds?: string[];
   pricing?: { billingCycle: string; currency: string; price: number; setupFee?: number }[];
 }
 
@@ -75,6 +74,10 @@ export const productsApi = {
 
   updateProductGroup(id: string, data: Partial<ProductGroup>): Promise<ProductGroup> {
     return apiClient.put(`/products/groups/${id}`, data);
+  },
+
+  deleteProductGroup(id: string): Promise<void> {
+    return apiClient.delete(`/products/groups/${id}`);
   },
 
   listProducts(params?: ListProductsParams): Promise<PaginatedProducts> {
@@ -99,6 +102,14 @@ export const productsApi = {
 
   addPricing(id: string, data: { billingCycle: string; currency: string; price: number; setupFee?: number }): Promise<ProductPricing> {
     return apiClient.post(`/products/${id}/pricing`, data);
+  },
+
+  updatePricing(pricingId: string, data: { price?: number; setupFee?: number; billingCycle?: string; currency?: string }): Promise<ProductPricing> {
+    return apiClient.put(`/products/pricing/${pricingId}`, data);
+  },
+
+  removePricing(pricingId: string): Promise<void> {
+    return apiClient.delete(`/products/pricing/${pricingId}`);
   },
 
   listAddons(): Promise<Addon[]> {

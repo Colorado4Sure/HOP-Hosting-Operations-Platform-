@@ -24,8 +24,15 @@ import type { JwtPayload } from '@hop/shared-types';
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
+  @ApiOperation({ summary: 'List services for the authenticated portal client' })
+  @Permissions('services:read')
+  @Get('mine')
+  listMine(@CurrentUser() user: JwtPayload) {
+    return this.servicesService.listMyServices(user.sub);
+  }
+
   @ApiOperation({ summary: 'List all client services' })
-  @Permissions('products:read')
+  @Permissions('services:read')
   @Get()
   listServices(
     @Query('page') page?: number,
@@ -38,21 +45,21 @@ export class ServicesController {
   }
 
   @ApiOperation({ summary: 'Create a new service' })
-  @Permissions('products:create')
+  @Permissions('services:create')
   @Post()
   createService(@Body() body: any, @CurrentUser() user: JwtPayload) {
     return this.servicesService.createService(body, user.sub);
   }
 
   @ApiOperation({ summary: 'Get service by ID' })
-  @Permissions('products:read')
+  @Permissions('services:read')
   @Get(':id')
   getService(@Param('id') id: string) {
     return this.servicesService.getService(id);
   }
 
   @ApiOperation({ summary: 'Update a service' })
-  @Permissions('products:update')
+  @Permissions('services:update')
   @Put(':id')
   updateService(@Param('id') id: string, @Body() body: any, @CurrentUser() user: JwtPayload) {
     return this.servicesService.updateService(id, body, user.sub);
@@ -84,7 +91,7 @@ export class ServicesController {
   }
 
   @ApiOperation({ summary: 'Request cancellation of a service' })
-  @Permissions('products:update')
+  @Permissions('services:update')
   @Patch(':id/cancel')
   cancel(
     @Param('id') id: string,
@@ -95,7 +102,7 @@ export class ServicesController {
   }
 
   @ApiOperation({ summary: 'Upgrade or downgrade a service' })
-  @Permissions('products:update')
+  @Permissions('services:update')
   @Patch(':id/upgrade')
   upgrade(
     @Param('id') id: string,
@@ -106,7 +113,7 @@ export class ServicesController {
   }
 
   @ApiOperation({ summary: 'Get service usage stats' })
-  @Permissions('products:read')
+  @Permissions('services:read')
   @Get(':id/usage')
   getUsage(@Param('id') id: string) {
     return this.servicesService.getUsage(id);

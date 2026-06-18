@@ -43,6 +43,11 @@ export type Permission =
   | 'settings:update'
   // Plugins
   | 'plugins:manage'
+  // Services
+  | 'services:read'
+  | 'services:create'
+  | 'services:update'
+  | 'services:delete'
   // Affiliates
   | 'affiliates:read'
   | 'affiliates:manage';

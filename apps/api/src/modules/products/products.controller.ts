@@ -54,6 +54,13 @@ export class ProductsController {
     return this.productsService.updateProductGroup(id, body);
   }
 
+  @ApiOperation({ summary: 'Delete a product group' })
+  @Permissions('products:delete')
+  @Delete('groups/:id')
+  deleteGroup(@Param('id') id: string) {
+    return this.productsService.deleteProductGroup(id);
+  }
+
   // ─── Addons ────────────────────────────────────────────────────────────────
 
   @ApiOperation({ summary: 'List addons' })

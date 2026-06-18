@@ -10,6 +10,15 @@ export class ServicesService {
     private auditService: AuditService,
   ) {}
 
+  async listMyServices(userId: string) {
+    const client = await this.prisma.client.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!client) return { data: [], meta: { total: 0, page: 1, perPage: 25, totalPages: 0 } };
+    return this.listServices({ clientId: client.id, perPage: 100 });
+  }
+
   async listServices(params: {
     page?: number;
     perPage?: number;
@@ -83,19 +92,56 @@ export class ServicesService {
       clientId: string;
       productId: string;
       billingCycle: string;
-      currency: string;
-      amount: number;
+      currency?: string;
+      amount?: number;
       setupFee?: number;
-      nextDueDate: Date;
+      nextDueDate?: string | Date;
       domain?: string;
       username?: string;
       password?: string;
+      notes?: string;
       configOptions?: Record<string, unknown>;
     },
     actorId: string,
   ) {
+    // Resolve amount/currency from product pricing if not provided
+    let amount = data.amount ?? 0;
+    let currency = data.currency ?? "USD";
+    if (!data.amount) {
+      const product = await this.prisma.product.findUnique({
+        where: { id: data.productId },
+        include: { pricing: true },
+      });
+      const tier = product?.pricing?.find(
+        (p: any) => p.billingCycle === data.billingCycle,
+      );
+      if (tier) {
+        amount = tier.price;
+        currency = tier.currency ?? "USD";
+      }
+    }
+
+    // Parse nextDueDate — default to 1 month from now
+    const nextDueDate = data.nextDueDate
+      ? new Date(data.nextDueDate)
+      : (() => { const d = new Date(); d.setMonth(d.getMonth() + 1); return d; })();
+
     const service = await this.prisma.service.create({
-      data: { ...data, status: "Active" } as any,
+      data: {
+        clientId: data.clientId,
+        productId: data.productId,
+        billingCycle: data.billingCycle as any,
+        currency,
+        amount,
+        setupFee: data.setupFee ?? 0,
+        nextDueDate,
+        domain: data.domain,
+        username: data.username,
+        password: data.password,
+        notes: data.notes,
+        configOptions: data.configOptions as any,
+        status: "Pending" as any,
+      },
       include: { client: true, product: true },
     });
 

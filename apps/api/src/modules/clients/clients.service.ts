@@ -181,13 +181,58 @@ export class ClientsService {
     return { data, meta: { total, page, perPage, totalPages: Math.ceil(total / perPage), hasPreviousPage: page > 1, hasNextPage: page < Math.ceil(total / perPage) } };
   }
 
-  async adjustCredit(clientId: string, amount: number, actorId: string) {
-    const client = await this.prisma.client.update({
+  async adjustCredit(
+    clientId: string,
+    amount: number,
+    actorId: string,
+    reason: string,
+    actorName?: string,
+  ) {
+    // Fetch current balance atomically
+    const before = await this.prisma.client.findUnique({
       where: { id: clientId },
-      data: { creditBalance: { increment: amount } },
+      select: { creditBalance: true },
     });
-    await this.auditService.log({ userId: actorId, action: 'adjust-credit', resource: 'client', resourceId: clientId, metadata: { amount } });
+    if (!before) throw new NotFoundException(`Client ${clientId} not found`);
+
+    const balanceBefore = before.creditBalance;
+    const balanceAfter = balanceBefore + amount;
+
+    const [client] = await this.prisma.$transaction([
+      this.prisma.client.update({
+        where: { id: clientId },
+        data: { creditBalance: { increment: amount } },
+      }),
+      this.prisma.creditTransaction.create({
+        data: {
+          clientId,
+          amount,
+          balanceBefore,
+          balanceAfter,
+          type: amount >= 0 ? 'add' : 'deduct',
+          reason: reason || 'Manual adjustment',
+          actorId,
+          actorName: actorName ?? null,
+        },
+      }),
+    ]);
+
+    await this.auditService.log({
+      userId: actorId,
+      action: 'adjust-credit',
+      resource: 'client',
+      resourceId: clientId,
+      metadata: { amount, balanceBefore, balanceAfter, reason },
+    });
+
     return { creditBalance: client.creditBalance };
+  }
+
+  async getCreditHistory(clientId: string) {
+    return this.prisma.creditTransaction.findMany({
+      where: { clientId },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   async getGroups() {
