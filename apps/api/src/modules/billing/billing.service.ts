@@ -52,12 +52,15 @@ export class BillingService {
   async createInvoice(data: {
     clientId: string;
     lineItems: { description: string; quantity: number; unitPrice: number; taxRate?: number; serviceId?: string; domainId?: string }[];
-    dueDate: Date;
+    dueDate: Date | string;
     notes?: string;
     currency?: string;
   }, actorId: string) {
     const client = await this.prisma.client.findUniqueOrThrow({ where: { id: data.clientId } });
     const currency = data.currency ?? client.currencyCode;
+
+    // Coerce dueDate to a real Date object
+    const dueDate = data.dueDate ? new Date(data.dueDate) : (() => { const d = new Date(); d.setMonth(d.getMonth() + 1); return d; })();
 
     // Generate invoice number
     const setting = await this.prisma.setting.findUnique({ where: { key: 'invoice_prefix' } });
@@ -87,7 +90,7 @@ export class BillingService {
         subtotal,
         taxTotal,
         total,
-        dueDate: data.dueDate,
+        dueDate: dueDate ,
         notes: data.notes,
         lineItems: { create: lineItems },
       },
@@ -101,7 +104,7 @@ export class BillingService {
       first_name: client.firstName,
       invoice_number: invoice.invoiceNumber,
       amount: `${currency} ${total.toFixed(2)}`,
-      due_date: data.dueDate.toLocaleDateString(),
+      due_date: dueDate?.toLocaleDateString() ?? 'N/A',
     }).catch(() => {});
 
     return invoice;

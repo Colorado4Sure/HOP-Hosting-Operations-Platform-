@@ -75,11 +75,19 @@ export default function NewInvoicePage() {
     mutationFn: () =>
       billingApi.createInvoice({
         clientId,
-        dueDate: dueDate || undefined,
+        dueDate: dueDate
+          ? new Date(dueDate + "T00:00:00.000Z").toISOString()
+          : undefined,
         notes: notes || undefined,
-        items,
+        lineItems: items,
         ...(isRecurring
-          ? { isRecurring: true, billingCycle, nextDueDate: nextDueDate || undefined }
+          ? {
+              isRecurring: true,
+              billingCycle,
+              nextDueDate: nextDueDate
+                ? new Date(nextDueDate + "T00:00:00.000Z").toISOString()
+                : undefined,
+            }
           : {}),
       } as any),
     onSuccess: (inv: any) => {
