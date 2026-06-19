@@ -31,7 +31,7 @@ export default function InvoicesPage() {
     queryFn: () =>
       billingApi.listInvoices({
         page,
-        perPage: 20,
+        perPage: 10,
         search: search || undefined,
         status: status !== "all" ? status : undefined,
       }),
@@ -92,7 +92,8 @@ export default function InvoicesPage() {
       <DataTable<Invoice>
         columns={[
           { header: "Invoice #", key: "invoiceNumber" },
-          { header: "Client", key: "clientId" },
+          { header: "Client", key: "client", 
+            render: (v: any) => v ? `${v.firstName} ${v.lastName}` : "—", },
           {
             header: "Amount",
             key: "total",
@@ -118,7 +119,7 @@ export default function InvoicesPage() {
         isLoading={isLoading}
         emptyMessage="No invoices found."
         onRowClick={(row) => router.push(`/billing/invoices/${row.id}`)}
-        pagination={{ page, total, limit: 20, onPageChange: setPage }}
+        pagination={{ page, total, limit: 10, onPageChange: setPage }}
       />
     </div>
   );
