@@ -14,11 +14,14 @@ export const domainsApi = {
   register: (data: {
     clientId: string;
     domain: string;
-    years: number;
+    // years: number;
+    tld: string;
+    registrationDate: Date | string;
+    expiryDate: Date | string;
     registrar: string;
     nameservers?: string[];
     idProtection?: boolean;
-  }) => apiClient.post<Domain>('/domains/register', data),
+  }) => apiClient.post<Domain>('/domains', data),
 
   transfer: (data: {
     clientId: string;

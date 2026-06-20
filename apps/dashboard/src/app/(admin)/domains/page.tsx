@@ -73,30 +73,48 @@ export default function AdminDomainsPage() {
   const meta: any = (data as any)?.meta ?? {};
   const clients = clientsData?.data ?? [];
 
-  const registerMutation = useMutation({
-    mutationFn: () =>
-      domainsApi.register({
-        clientId: regForm.clientId,
-        domain: regForm.domain,
-        years: regForm.years,
-        registrar: regForm.registrar,
-        idProtection: regForm.idProtection,
-      }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-domains"] });
-      setRegisterOpen(false);
-      setRegForm({ clientId: "", domain: "", years: 1, registrar: "Enom", idProtection: false });
-      setRegisterError(null);
-    },
-    onError: (err: Error) => setRegisterError(err.message ?? "Registration failed"),
-  });
+const registerMutation = useMutation({
+  mutationFn: () => {
+    const fullDomain = regForm.domain.trim().toLowerCase();
+    const lastDot = fullDomain.lastIndexOf(".");
+    const domain = fullDomain.slice(0, lastDot);   // "example"
+    const tld = fullDomain.slice(lastDot + 1);     // "com"
+
+    const registrationDate = new Date();
+    const expiryDate = new Date();
+    expiryDate.setFullYear(expiryDate.getFullYear() + regForm.years);
+
+    return domainsApi.register({
+      clientId: regForm.clientId,
+      domain,
+      tld,
+      registrar: regForm.registrar,
+      registrationDate,
+      expiryDate,
+      idProtection: regForm.idProtection,
+      // years: regForm.years ?? 1,
+    });
+  },
+  onSuccess: () => {
+    qc.invalidateQueries({ queryKey: ["admin-domains"] });
+    setRegisterOpen(false);
+    setRegForm({ clientId: "", domain: "", years: 1, registrar: "Enom", idProtection: false });
+    setRegisterError(null);
+  },
+  onError: (err: Error) => setRegisterError(err.message ?? "Registration failed"),
+});
 
   const handleRegister = () => {
     setRegisterError(null);
     if (!regForm.clientId) { setRegisterError("Please select a client."); return; }
     if (!regForm.domain.trim()) { setRegisterError("Please enter a domain name."); return; }
+
+    const lastDot = regForm.domain.trim().lastIndexOf(".");
+    if (lastDot === -1) { setRegisterError("Domain must include a TLD (e.g. example.com)."); return; }
+
     registerMutation.mutate();
   };
+
 
   const handleCheck = async () => {
     if (!checkDomain.trim()) return;
@@ -179,7 +197,7 @@ export default function AdminDomainsPage() {
                   >
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-medium">{domain.domain}</span>
+                        <span className="font-medium">{domain.domain}.{domain.tld}</span>
                         <Badge className={statusColors[domain.status] ?? ""}>
                           {domain.status}
                         </Badge>
