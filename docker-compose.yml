@@ -38,7 +38,7 @@ services:
     image: redis:7-alpine
     container_name: hop-redis
     restart: unless-stopped
-    command: sh -c 'redis-server ${REDIS_PASSWORD:+--requirepass "$REDIS_PASSWORD"} --maxmemory 256mb --maxmemory-policy allkeys-lru'
+    command: sh -c 'redis-server ${REDIS_PASSWORD:+--requirepass "$REDIS_PASSWORD"} --maxmemory 256mb --maxmemory-policy noeviction'
     volumes:
       - redis_data:/data
     ports:
@@ -162,7 +162,7 @@ services:
     profiles: ['dev']
     restart: unless-stopped
     ports:
-      - '8081:8001'
+      - '8081:5540'
     networks:
       - hop-network
     depends_on:

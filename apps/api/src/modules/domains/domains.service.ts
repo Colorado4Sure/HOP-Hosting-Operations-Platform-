@@ -60,6 +60,15 @@ export class DomainsService {
     };
   }
 
+  async listMyDomains(userId: string) {
+    const client = await this.prisma.client.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!client) return { data: [], meta: { total: 0, page: 1, perPage: 25, totalPages: 0 } };
+    return this.listDomains({ clientId: client.id, perPage: 100 });
+  }
+
   async getDomain(id: string) {
     const domain = await this.prisma.domain.findUnique({
       where: { id },

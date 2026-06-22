@@ -11,6 +11,7 @@ export type Permission =
   | 'clients:update'
   | 'clients:delete'
   // Invoices
+  | 'myinvoices:read'
   | 'invoices:read'
   | 'invoices:create'
   | 'invoices:update'
@@ -27,6 +28,7 @@ export type Permission =
   | 'servers:suspend'
   | 'servers:terminate'
   // Domains
+  | 'mydomains:read'
   | 'domains:read'
   | 'domains:register'
   | 'domains:transfer'
@@ -44,6 +46,7 @@ export type Permission =
   // Plugins
   | 'plugins:manage'
   // Services
+  | 'myservices:read'
   | 'services:read'
   | 'services:create'
   | 'services:update'

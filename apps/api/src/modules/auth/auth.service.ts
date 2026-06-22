@@ -39,6 +39,9 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || !user.isActive) throw new UnauthorizedException('Invalid credentials');
 
+
+console.log(password);
+
     const valid = await argon2.verify(user.passwordHash, password);
     if (!valid) throw new UnauthorizedException('Invalid credentials');
 
@@ -286,37 +289,94 @@ export class AuthService {
   }
 
   // â”€â”€â”€ Private Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  private async generateTokens(userId: string, role: UserRole, permissions: Permission[], ipAddress?: string) {
-    const payload: Omit<JwtPayload, 'iat' | 'exp'> = {
-      sub: userId,
-      email: (await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } })).email,
-      role,
-      permissions,
-    };
+  // private async generateTokens(userId: string, role: UserRole, permissions: Permission[], ipAddress?: string) {
+  //   const payload: Omit<JwtPayload, 'iat' | 'exp'> = {
+  //     sub: userId,
+  //     email: (await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } })).email,
+  //     role,
+  //     permissions,
+  //   };
 
-    const accessToken = this.jwtService.sign(payload, {
-      expiresIn: this.configService.get('JWT_EXPIRES_IN', '15m'),
-    });
+  //   const accessToken = this.jwtService.sign(payload, {
+  //     expiresIn: this.configService.get('JWT_EXPIRES_IN', '15m'),
+  //   });
 
-    const refreshTokenValue = uuidv4();
-    const refreshExpiresIn = this.configService.get('JWT_REFRESH_EXPIRES_IN', '7d');
-    const expiresAt = new Date(Date.now() + this.parseDuration(refreshExpiresIn));
+  //   const refreshTokenValue = uuidv4();
+  //   const refreshExpiresIn = this.configService.get('JWT_REFRESH_EXPIRES_IN', '7d');
+  //   const expiresAt = new Date(Date.now() + this.parseDuration(refreshExpiresIn));
 
-    await this.prisma.refreshToken.create({
-      data: {
-        userId,
-        token: refreshTokenValue,
-        expiresAt,
-        ipAddress,
-      },
-    });
+  //   await this.prisma.refreshToken.create({
+  //     data: {
+  //       userId,
+  //       token: refreshTokenValue,
+  //       expiresAt,
+  //       ipAddress,
+  //     },
+  //   });
 
-    return {
-      accessToken,
-      refreshToken: refreshTokenValue,
-      expiresIn: this.parseDuration(this.configService.get('JWT_EXPIRES_IN', '15m')) / 1000,
-    };
-  }
+  //   return {
+  //     accessToken,
+  //     refreshToken: refreshTokenValue,
+  //     expiresIn: this.parseDuration(this.configService.get('JWT_EXPIRES_IN', '15m')) / 1000,
+  //   };
+  // }
+
+  private async generateTokens(
+  userId: string,
+  role: UserRole,
+  customPermissions: Permission[],
+  ipAddress?: string,
+) {
+  // Fetch role permissions from DB + user email in parallel
+  const [roleRecord, { email }] = await Promise.all([
+    this.prisma.role.findUnique({
+      where: { name: role },
+      select: { permissions: true },
+    }),
+    this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { email: true },
+    }),
+  ]);
+
+  const rolePermissions = (roleRecord?.permissions ?? []) as Permission[];
+  
+  // Merge: role base permissions + per-user custom overrides, deduplicated
+  // customPermissions can ADD permissions beyond what the role grants
+  const merged: Permission[] = [
+    ...new Set([...rolePermissions, ...(customPermissions ?? [])]),
+  ];
+
+  const payload: Omit<JwtPayload, 'iat' | 'exp'> = {
+    sub: userId,
+    email,
+    role,
+    permissions: merged,
+  };
+
+  const accessToken = this.jwtService.sign(payload, {
+    expiresIn: this.configService.get('JWT_EXPIRES_IN', '15m'),
+  });
+
+  const refreshTokenValue = uuidv4();
+  const refreshExpiresIn = this.configService.get('JWT_REFRESH_EXPIRES_IN', '7d');
+  const expiresAt = new Date(Date.now() + this.parseDuration(refreshExpiresIn));
+
+  await this.prisma.refreshToken.create({
+    data: {
+      userId,
+      token: refreshTokenValue,
+      expiresAt,
+      ipAddress,
+    },
+  });
+
+  return {
+    accessToken,
+    refreshToken: refreshTokenValue,
+    expiresIn: this.parseDuration(this.configService.get('JWT_EXPIRES_IN', '15m')) / 1000,
+  };
+}
 
   private sanitizeUser(user: { id: string; email: string; firstName: string; lastName: string; role: string; customPermissions: string[]; twoFactorEnabled: boolean; isEmailVerified: boolean; isActive: boolean; lastLoginAt: Date | null; createdAt: Date; updatedAt: Date }) {
     return {

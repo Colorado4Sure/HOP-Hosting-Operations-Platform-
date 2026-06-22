@@ -17,7 +17,7 @@ export default function PortalBillingPage() {
 
   const { data: invResponse, isLoading: invLoading } = useQuery({
     queryKey: ["portal-invoices", invoicePage],
-    queryFn: () => billingApi.listInvoices({ page: invoicePage, perPage: 20 }),
+    queryFn: () => billingApi.listMine({ page: invoicePage, perPage: 20 }),
   });
 
   const { data: txResponse, isLoading: txLoading } = useQuery({

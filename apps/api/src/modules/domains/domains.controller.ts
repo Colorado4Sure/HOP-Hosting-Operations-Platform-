@@ -37,6 +37,13 @@ export class DomainsController {
     return this.domainsService.listDomains({ page, perPage, clientId, status, search });
   }
 
+  @ApiOperation({ summary: 'List domains for the authenticated portal client' })
+  @Permissions('mydomains:read')
+  @Get('mine')
+  listMine(@CurrentUser() user: JwtPayload) {
+    return this.domainsService.listMyDomains(user.sub);
+  }
+
   @ApiOperation({ summary: 'Register a domain' })
   @Permissions('domains:register')
   @Post()

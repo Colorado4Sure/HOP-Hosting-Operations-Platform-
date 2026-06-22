@@ -27,7 +27,7 @@ export class PermissionsGuard implements CanActivate {
 
     const userPermissions = new Set<string>([...(user.permissions ?? [])]);
     const hasAll = requiredPermissions.every((p) => userPermissions.has(p));
-
+    
     if (!hasAll) {
       throw new ForbiddenException('Insufficient permissions');
     }

@@ -33,6 +33,14 @@ export const billingApi = {
     return apiClient.get('/billing/invoices', { params });
   },
 
+  async listMine(params?: ListInvoicesParams) {
+      
+        const yeah = await apiClient.get<{ data: Invoice[]; meta: PaginatedMeta }>("/billing/mine", { params })
+        console.log("yeah",yeah);
+        
+        return yeah
+      },
+
   getInvoice(id: string): Promise<Invoice> {
     return apiClient.get(`/billing/invoices/${id}`);
   },

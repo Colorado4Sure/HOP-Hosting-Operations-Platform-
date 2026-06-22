@@ -26,6 +26,13 @@ export class BillingController {
 
   // ─── Invoices ─────────────────────────────────────────────────────────────
 
+  @ApiOperation({ summary: 'List invoices for the authenticated portal client' })
+  @Permissions('myinvoices:read')
+  @Get('mine')
+  listMine(@CurrentUser() user: JwtPayload) {
+    return this.billingService.listMyInvoices(user.sub);
+  }
+
   @ApiOperation({ summary: 'List all invoices' })
   @Permissions('invoices:read')
   @Get('invoices')

@@ -25,7 +25,7 @@ export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
   @ApiOperation({ summary: 'List services for the authenticated portal client' })
-  @Permissions('services:read')
+  @Permissions('myservices:read')
   @Get('mine')
   listMine(@CurrentUser() user: JwtPayload) {
     return this.servicesService.listMyServices(user.sub);

@@ -55,8 +55,8 @@ async function main() {
       name: 'Client',
       description: 'Standard client',
       permissions: [
-        'invoices:read', 'invoices:pay',
-        'domains:read',
+        'myinvoices:read', 'myinvoices:pay',
+        'mydomains:read',
         'support:read', 'support:reply',
       ],
       isSystem: true,

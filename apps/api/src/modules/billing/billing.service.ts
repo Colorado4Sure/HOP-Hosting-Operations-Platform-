@@ -40,6 +40,15 @@ export class BillingService {
     return { data, meta: { total, page, perPage, totalPages: Math.ceil(total / perPage), hasPreviousPage: page > 1, hasNextPage: page < Math.ceil(total / perPage) } };
   }
 
+  async listMyInvoices(userId: string) {
+    const client = await this.prisma.client.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!client) return { data: [], meta: { total: 0, page: 1, perPage: 25, totalPages: 0 } };
+    return this.listInvoices({ clientId: client.id, perPage: 100 });
+  }
+
   async getInvoice(id: string) {
     const invoice = await this.prisma.invoice.findUnique({
       where: { id },
