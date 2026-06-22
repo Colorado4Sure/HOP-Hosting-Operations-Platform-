@@ -41,6 +41,8 @@ export class BillingService {
   }
 
   async listMyInvoices(userId: string) {
+    console.log(userId);
+    
     const client = await this.prisma.client.findUnique({
       where: { userId },
       select: { id: true },

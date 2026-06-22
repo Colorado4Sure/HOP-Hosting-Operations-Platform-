@@ -38,7 +38,7 @@ export class DomainsController {
   }
 
   @ApiOperation({ summary: 'List domains for the authenticated portal client' })
-  @Permissions('mydomains:read')
+  // @Permissions('mydomains:read')
   @Get('mine')
   listMine(@CurrentUser() user: JwtPayload) {
     return this.domainsService.listMyDomains(user.sub);
