@@ -80,34 +80,42 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
   );
 
   return (
-    <aside className="flex h-full w-64 flex-col bg-card border-r">
+    <aside className="flex h-full w-64 flex-col border-r border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-bg))] text-[hsl(var(--sidebar-foreground))]">
       {/* Logo */}
-      <div className="flex items-center gap-2 px-6 py-5 border-b">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-black text-sm">
+      <div className="flex items-center gap-2 border-b border-[hsl(var(--panel-border))] px-6 py-5">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[hsl(var(--panel-accent-strong))] text-sm font-black text-white shadow-lg shadow-sky-500/20">
           H
         </div>
-        <span className="font-bold text-lg">HOP Admin</span>
+        <span className="text-lg font-bold text-[hsl(var(--sidebar-foreground))]">HOP Admin</span>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3">
+      <nav className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="space-y-1">
           {visibleItems.map(({ label, href, icon: Icon }) => {
-            const isActive =
-              pathname === href || pathname.startsWith(href + "/");
+            const isActive = pathname === href || pathname.startsWith(href + "/");
             return (
               <li key={href}>
                 <Link
                   href={href}
                   onClick={onNavigate}
                   className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                     isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                      ? "border border-sky-400/30 bg-[hsl(var(--panel-accent))] text-[hsl(var(--panel-text))] shadow-inner shadow-sky-500/10"
+                      : "text-[hsl(var(--sidebar-foreground))] opacity-80 hover:bg-[hsl(var(--sidebar-surface))] hover:opacity-100",
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <span
+                    className={cn(
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
+                      isActive
+                        ? "border-sky-400/50 bg-sky-500/10 text-sky-500"
+                        : "border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-surface))] text-[hsl(var(--sidebar-foreground))]",
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
                   {label}
                 </Link>
               </li>
@@ -117,7 +125,7 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="border-t px-6 py-4 text-xs text-muted-foreground">
+      <div className="border-t border-[hsl(var(--panel-border))] px-6 py-4 text-xs text-[hsl(var(--panel-muted))]">
         HOP &copy; {new Date().getFullYear()}
       </div>
     </aside>

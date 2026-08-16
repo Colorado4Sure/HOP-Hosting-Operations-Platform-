@@ -73,10 +73,10 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
   const initials = getInitials(user.firstName ?? '', user.lastName ?? '');
 
   return (
-    <div className="flex min-h-screen bg-[#071a2b] text-slate-100">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-[#071a2b] md:flex">
-        <div className="border-b border-white/10 px-4 py-5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-slate-400">
+    <div className="flex min-h-screen bg-[hsl(var(--app-bg))] text-[hsl(var(--panel-text))]">
+      <aside className="hidden w-72 shrink-0 flex-col border-r border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-bg))] text-[hsl(var(--sidebar-foreground))] md:flex">
+        <div className="border-b border-[hsl(var(--panel-border))] px-5 py-5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[hsl(var(--panel-muted))]">
             Client Area
           </p>
         </div>
@@ -92,15 +92,15 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                     href={href}
                     className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#112c49] text-white shadow-inner shadow-sky-500/10'
-                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                        ? 'border border-sky-400/30 bg-[hsl(var(--panel-accent))] text-[hsl(var(--panel-text))] shadow-inner shadow-sky-500/10'
+                        : 'text-[hsl(var(--sidebar-foreground))] opacity-80 hover:bg-[hsl(var(--sidebar-surface))] hover:opacity-100'
                     }`}
                   >
                     <span
                       className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
                         isActive
-                          ? 'border-sky-500/40 bg-sky-500/10 text-sky-300'
-                          : 'border-white/10 bg-slate-800/80 text-slate-300'
+                          ? 'border-sky-400/50 bg-sky-500/10 text-sky-500'
+                          : 'border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-surface))] text-[hsl(var(--sidebar-foreground))]'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -113,13 +113,13 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
           </ul>
         </nav>
 
-        <div className="border-t border-white/10 px-3 py-4">
+        <div className="border-t border-[hsl(var(--panel-border))] px-3 py-4">
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[hsl(var(--sidebar-foreground))] opacity-80 transition-colors hover:bg-[hsl(var(--sidebar-surface))] hover:opacity-100"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-slate-800/80">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-surface))]">
               <LogOut className="h-4 w-4" />
             </span>
             Logout
@@ -127,8 +127,8 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col bg-[#0a1b2f]">
-        <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a1b2f]/90 backdrop-blur-sm">
+      <div className="flex flex-1 flex-col bg-[hsl(var(--app-bg))]">
+        <header className="sticky top-0 z-40 border-b border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))]/90 backdrop-blur-sm">
           <div className="flex h-16 items-center justify-end px-4 md:px-6">
             <div className="flex items-center gap-2 md:pr-2">
               <ThemeToggle />
@@ -168,9 +168,9 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-64 border-r border-white/10 bg-[#071a2b] p-0 text-slate-100">
-                  <div className="border-b border-white/10 px-4 py-5">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-slate-400">
+                <SheetContent side="left" className="w-72 border-r border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-bg))] p-0 text-[hsl(var(--sidebar-foreground))]">
+                  <div className="border-b border-[hsl(var(--panel-border))] px-4 py-5">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[hsl(var(--panel-muted))]">
                       Client Area
                     </p>
                   </div>
@@ -186,15 +186,15 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                               onClick={() => setMobileOpen(false)}
                               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                                 isActive
-                                  ? 'bg-[#112c49] text-white'
-                                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                                  ? 'border border-sky-400/30 bg-[hsl(var(--panel-accent))] text-[hsl(var(--panel-text))]'
+                                  : 'text-[hsl(var(--sidebar-foreground))] opacity-80 hover:bg-[hsl(var(--sidebar-surface))] hover:opacity-100'
                               }`}
                             >
                               <span
                                 className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
                                   isActive
-                                    ? 'border-sky-500/40 bg-sky-500/10 text-sky-300'
-                                    : 'border-white/10 bg-slate-800/80 text-slate-300'
+                                    ? 'border-sky-400/50 bg-sky-500/10 text-sky-500'
+                                    : 'border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-surface))] text-[hsl(var(--sidebar-foreground))]'
                                 }`}
                               >
                                 <Icon className="h-4 w-4" />

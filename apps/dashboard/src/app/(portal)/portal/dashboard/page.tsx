@@ -24,6 +24,7 @@ export default function PortalDashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title="My Dashboard"
+        description="Welcome back — here's what's happening."
         action={
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm">
@@ -45,7 +46,7 @@ export default function PortalDashboardPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i}>
+            <Card key={i} className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
               <CardContent className="pt-6">
                 <Skeleton className="h-12 w-full" />
               </CardContent>
@@ -53,38 +54,40 @@ export default function PortalDashboardPage() {
           ))
         ) : (
           <>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm text-muted-foreground">
+            <Card className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-[hsl(var(--panel-muted))]">
                   Active Services
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold">
+                <p className="text-3xl font-bold tracking-tight text-[hsl(var(--panel-text))]">
                   {overview?.activeServices ?? 0}
                 </p>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm text-muted-foreground">
+            <Card className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-[hsl(var(--panel-muted))]">
                   Open Tickets
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold">
+                <p className="text-3xl font-bold tracking-tight text-[hsl(var(--panel-text))]">
                   {overview?.openTickets ?? 0}
                 </p>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm text-muted-foreground">
+            <Card className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-[hsl(var(--panel-muted))]">
                   Credit Balance
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold">{formatCurrency(0, "USD")}</p>
+                <p className="text-3xl font-bold tracking-tight text-[hsl(var(--panel-text))]">
+                  {formatCurrency(0, "USD")}
+                </p>
               </CardContent>
             </Card>
           </>
@@ -92,10 +95,10 @@ export default function PortalDashboardPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-base">Active Services</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
+            <CardTitle className="text-base font-semibold text-[hsl(var(--panel-text))]">Active Services</CardTitle>
+            <Button variant="ghost" size="sm" asChild className="text-[hsl(var(--panel-muted))] hover:text-[hsl(var(--panel-text))]">
               <Link href="/portal/services">View all</Link>
             </Button>
           </CardHeader>
@@ -121,10 +124,10 @@ export default function PortalDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-base">Due / Overdue Invoices</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
+            <CardTitle className="text-base font-semibold text-[hsl(var(--panel-text))]">Due / Overdue Invoices</CardTitle>
+            <Button variant="ghost" size="sm" asChild className="text-[hsl(var(--panel-muted))] hover:text-[hsl(var(--panel-text))]">
               <Link href="/portal/billing">View all</Link>
             </Button>
           </CardHeader>
@@ -156,10 +159,10 @@ export default function PortalDashboardPage() {
         </Card>
       </div>
 
-      <Card>
+      <Card className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-base">Recent Tickets</CardTitle>
-          <Button variant="ghost" size="sm" asChild>
+          <CardTitle className="text-base font-semibold text-[hsl(var(--panel-text))]">Recent Tickets</CardTitle>
+          <Button variant="ghost" size="sm" asChild className="text-[hsl(var(--panel-muted))] hover:text-[hsl(var(--panel-text))]">
             <Link href="/portal/support">View all</Link>
           </Button>
         </CardHeader>

@@ -29,14 +29,15 @@
     --font-mono: 'JetBrains Mono', Menlo, monospace;
 
     --app-bg: 220 30% 97%;
-    --sidebar-bg: 222 34% 13%;
-    --sidebar-surface: 222 28% 18%;
+    --sidebar-bg: 210 40% 98%;
+    --sidebar-surface: 214 32% 91%;
+    --sidebar-foreground: 222 47% 11%;
     --panel-bg: 0 0% 100%;
     --panel-elevated: 210 40% 98%;
     --panel-border: 214 32% 91%;
     --panel-text: 222 47% 11%;
     --panel-muted: 215 16% 47%;
-    --panel-accent: 201 86% 16%;
+    --panel-accent: 200 96% 96%;
     --panel-accent-strong: 200 96% 55%;
     --panel-success: 155 60% 46%;
     --panel-warning: 43 96% 58%;
@@ -67,6 +68,7 @@
     --app-bg: 222 31% 10%;
     --sidebar-bg: 220 31% 12%;
     --sidebar-surface: 222 28% 18%;
+    --sidebar-foreground: 210 40% 98%;
     --panel-bg: 222 31% 14%;
     --panel-elevated: 222 27% 16%;
     --panel-border: 216 20% 23%;
