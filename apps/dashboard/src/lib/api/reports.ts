@@ -7,6 +7,8 @@ export interface OverviewReport {
   monthlyRevenue: number;
   recentInvoices: unknown[];
   recentTickets: unknown[];
+  overdueInvoices: number;
+  revenueToday: number;
 }
 
 export interface RevenueReportParams {

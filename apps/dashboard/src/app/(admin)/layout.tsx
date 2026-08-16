@@ -3,7 +3,7 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, Bell, LogOut, User, KeyRound } from 'lucide-react';
+import { Bell, KeyRound, LogOut, Menu, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -53,32 +53,28 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const initials = getInitials(user.firstName ?? '', user.lastName ?? '');
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      {/* Desktop Sidebar */}
-      <div className="hidden lg:flex">
+    <div className="flex h-screen overflow-hidden bg-[hsl(var(--app-bg))] text-[hsl(var(--panel-text))]">
+      <div className="hidden md:flex">
         <AdminSidebar />
       </div>
 
-      {/* Mobile Sidebar */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="lg:hidden absolute top-3 left-3 z-50">
+          <Button variant="ghost" size="icon" className="absolute left-3 top-3 z-50 md:hidden">
             <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="p-0 w-64">
+        <SheetContent side="left" className="w-72 border-r border-white/10 bg-[hsl(var(--sidebar-bg))] p-0 text-white">
           <AdminSidebar onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
 
-      {/* Main */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Topbar */}
-        <header className="flex h-14 items-center justify-between border-b px-4 lg:px-6 bg-card shrink-0">
-          <div className="w-8 lg:hidden" /> {/* placeholder for hamburger */}
-          <div className="flex-1" />
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] px-4 md:px-6">
+          <div className="hidden md:block" />
+          <div className="flex-1 md:hidden" />
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" aria-label="Notifications">
+            <Button variant="ghost" size="icon" aria-label="Notifications" className="text-[hsl(var(--panel-muted))] hover:bg-white/5 hover:text-[hsl(var(--panel-text))]">
               <Bell className="h-4 w-4" />
             </Button>
             <ThemeToggle />
@@ -93,7 +89,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuLabel className="font-normal">
                   <p className="text-sm font-medium">{user.firstName} {user.lastName}</p>
-                  <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                  <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
@@ -111,8 +107,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6">
           {children}
         </main>
       </div>

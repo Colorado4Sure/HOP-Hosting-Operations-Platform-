@@ -12,6 +12,12 @@ import {
   MessageSquare,
   BarChart,
   Settings,
+  Database,
+  Activity,
+  ShieldCheck,
+  FileText,
+  UserCog,
+  Monitor,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth.store";
@@ -26,13 +32,21 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Clients", href: "/clients", icon: Users, permission: "clients:read" },
+  { label: "Servers", href: "/servers", icon: Server, permission: "servers:read" },
+  { label: "Customers", href: "/clients", icon: Users, permission: "clients:read" },
+  { label: "Plans", href: "/products", icon: Package, permission: "products:read" },
   { label: "Billing", href: "/billing/invoices", icon: Receipt, permission: "invoices:read" },
-  { label: "Products", href: "/products", icon: Package, permission: "products:read" },
-  { label: "Services", href: "/services", icon: Server, permission: "servers:read" },
   { label: "Domains", href: "/domains", icon: Globe, permission: "domains:read" },
   { label: "Support", href: "/support", icon: MessageSquare, permission: "support:read" },
   { label: "Reports", href: "/reports", icon: BarChart, permission: "reports:read" },
+  { label: "IP Management", href: "/network/ip-management", icon: Globe, permission: "ip-management:read" },
+  { label: "Nodes", href: "/nodes", icon: Database, permission: "nodes:read" },
+  { label: "Monitoring", href: "/monitoring", icon: Activity, permission: "monitoring:read" },
+  { label: "Backups", href: "/backups", icon: Database, permission: "backups:read" },
+  { label: "Security", href: "/security", icon: ShieldCheck, permission: "security:read" },
+  { label: "Logs", href: "/logs", icon: FileText, permission: "logs:read" },
+  { label: "Staff", href: "/staff", icon: UserCog, permission: "staff:read" },
+  { label: "Audit Logs", href: "/audit-logs", icon: Monitor, permission: "audit-logs:read" },
   { label: "Settings", href: "/settings", icon: Settings, permission: "admin-only" },
 ];
 

@@ -1,9 +1,21 @@
 'use client';
 
 import { useState, useEffect, type ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, LogOut, User } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  BarChart3,
+  CreditCard,
+  Globe,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageSquare,
+  User,
+  UserCircle2,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -20,16 +32,19 @@ import { useAuthStore } from '@/store/auth.store';
 import { authApi } from '@/lib/api/auth';
 import { getInitials } from '@/lib/utils';
 
-const navLinks = [
-  { label: 'Dashboard', href: '/portal/dashboard' },
-  { label: 'Services', href: '/portal/services' },
-  { label: 'Domains', href: '/portal/domains' },
-  { label: 'Billing', href: '/portal/billing' },
-  { label: 'Support', href: '/portal/support' },
+const navLinks: { label: string; href: string; icon: LucideIcon }[] = [
+  { label: 'Dashboard', href: '/portal/dashboard', icon: LayoutDashboard },
+  { label: 'Services', href: '/portal/services', icon: BarChart3 },
+  { label: 'Domains', href: '/portal/domains', icon: Globe },
+  { label: 'Billing', href: '/portal/billing', icon: CreditCard },
+  { label: 'Support', href: '/portal/support', icon: MessageSquare },
+  { label: 'Affiliates', href: '/portal/affiliates', icon: Users },
+  { label: 'Account', href: '/portal/profile', icon: UserCircle2 },
 ];
 
 export default function PortalLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, clearAuth, tokens, hasHydrated } = useAuthStore();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -58,84 +73,147 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
   const initials = getInitials(user.firstName ?? '', user.lastName ?? '');
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {/* Top nav */}
-      <header className="sticky top-0 z-40 border-b bg-card">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
-          {/* Logo */}
-          <Link href="/portal/dashboard" className="flex items-center gap-2 font-bold shrink-0">
-            <div className="flex h-7 w-7 items-center justify-center rounded bg-primary text-primary-foreground text-xs font-black">H</div>
-            HOP
-          </Link>
-
-          {/* Desktop nav */}
-          <nav className="hidden md:flex gap-1 flex-1">
-            {navLinks.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2 ml-auto">
-            <ThemeToggle />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="text-xs">{initials}</AvatarFallback>
-                  </Avatar>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuLabel className="font-normal">
-                  <p className="text-sm font-medium">{user.firstName} {user.lastName}</p>
-                  <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/portal/profile"><User className="mr-2 h-4 w-4" />Profile</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive" onClick={handleLogout}>
-                  <LogOut className="mr-2 h-4 w-4" />Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Mobile hamburger */}
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-60">
-                <nav className="mt-6 flex flex-col gap-1">
-                  {navLinks.map((l) => (
-                    <Link
-                      key={l.href}
-                      href={l.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="rounded-md px-3 py-2 text-sm font-medium hover:bg-accent transition-colors"
-                    >
-                      {l.label}
-                    </Link>
-                  ))}
-                </nav>
-              </SheetContent>
-            </Sheet>
-          </div>
+    <div className="flex min-h-screen bg-[#071a2b] text-slate-100">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-[#071a2b] md:flex">
+        <div className="border-b border-white/10 px-4 py-5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-slate-400">
+            Client Area
+          </p>
         </div>
-      </header>
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-6">
-        {children}
-      </main>
+        <nav className="flex-1 px-3 py-4">
+          <ul className="space-y-1.5">
+            {navLinks.map(({ label, href, icon: Icon }) => {
+              const isActive = pathname === href || pathname.startsWith(href + '/');
+
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#112c49] text-white shadow-inner shadow-sky-500/10'
+                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                        isActive
+                          ? 'border-sky-500/40 bg-sky-500/10 text-sky-300'
+                          : 'border-white/10 bg-slate-800/80 text-slate-300'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="border-t border-white/10 px-3 py-4">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-slate-800/80">
+              <LogOut className="h-4 w-4" />
+            </span>
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex flex-1 flex-col bg-[#0a1b2f]">
+        <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a1b2f]/90 backdrop-blur-sm">
+          <div className="flex h-16 items-center justify-end px-4 md:px-6">
+            <div className="flex items-center gap-2 md:pr-2">
+              <ThemeToggle />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuLabel className="font-normal">
+                    <p className="text-sm font-medium">
+                      {user.firstName} {user.lastName}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/portal/profile">
+                      <User className="mr-2 h-4 w-4" />
+                      Profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="text-destructive" onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" className="md:hidden">
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-64 border-r border-white/10 bg-[#071a2b] p-0 text-slate-100">
+                  <div className="border-b border-white/10 px-4 py-5">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-slate-400">
+                      Client Area
+                    </p>
+                  </div>
+                  <nav className="px-3 py-4">
+                    <ul className="space-y-1.5">
+                      {navLinks.map(({ label, href, icon: Icon }) => {
+                        const isActive = pathname === href || pathname.startsWith(href + '/');
+
+                        return (
+                          <li key={href}>
+                            <Link
+                              href={href}
+                              onClick={() => setMobileOpen(false)}
+                              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                                isActive
+                                  ? 'bg-[#112c49] text-white'
+                                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                              }`}
+                            >
+                              <span
+                                className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                                  isActive
+                                    ? 'border-sky-500/40 bg-sky-500/10 text-sky-300'
+                                    : 'border-white/10 bg-slate-800/80 text-slate-300'
+                                }`}
+                              >
+                                <Icon className="h-4 w-4" />
+                              </span>
+                              {label}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </nav>
+                </SheetContent>
+              </Sheet>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 lg:px-10">{children}</main>
+      </div>
     </div>
   );
 }

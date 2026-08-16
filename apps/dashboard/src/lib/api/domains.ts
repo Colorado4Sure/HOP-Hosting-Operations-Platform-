@@ -5,6 +5,9 @@ export const domainsApi = {
   list: (params?: { page?: number; perPage?: number; search?: string; clientId?: string }) =>
     apiClient.get<{ data: Domain[]; meta: unknown }>('/domains', { params }),
 
+  listMine: (params?: { page?: number; perPage?: number; search?: string; clientId?: string }) =>
+    apiClient.get<{ data: Domain[]; meta: unknown }>('/domains/mine', { params }),
+
   get: (id: string) =>
     apiClient.get<Domain>(`/domains/${id}`),
 

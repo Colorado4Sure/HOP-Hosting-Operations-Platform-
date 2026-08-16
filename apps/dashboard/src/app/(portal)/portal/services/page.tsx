@@ -25,7 +25,7 @@ export default function PortalServicesPage() {
 
   const { data: domainsData, isLoading: domainsLoading } = useQuery({
     queryKey: ['my-domains'],
-    queryFn: () => domainsApi.list(),
+    queryFn: () => domainsApi.listMine(),
   });
 
   const services: Service[] = (servicesData as any)?.data ?? [];
