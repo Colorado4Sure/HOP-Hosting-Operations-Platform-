@@ -34,7 +34,7 @@ import { getInitials } from '@/lib/utils';
 
 const navLinks: { label: string; href: string; icon: LucideIcon }[] = [
   { label: 'Dashboard', href: '/portal/dashboard', icon: LayoutDashboard },
-  { label: 'Services', href: '/portal/services', icon: BarChart3 },
+  { label: 'Servers', href: '/portal/servers', icon: BarChart3 },
   { label: 'Domains', href: '/portal/domains', icon: Globe },
   { label: 'Billing', href: '/portal/billing', icon: CreditCard },
   { label: 'Support', href: '/portal/support', icon: MessageSquare },
@@ -73,15 +73,15 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
   const initials = getInitials(user.firstName ?? '', user.lastName ?? '');
 
   return (
-    <div className="flex min-h-screen bg-[hsl(var(--app-bg))] text-[hsl(var(--panel-text))]">
-      <aside className="hidden w-72 shrink-0 flex-col border-r border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-bg))] text-[hsl(var(--sidebar-foreground))] md:flex">
-        <div className="border-b border-[hsl(var(--panel-border))] px-5 py-5">
+    <div className="flex h-screen overflow-hidden bg-[hsl(var(--app-bg))] text-[hsl(var(--panel-text))]">
+      <aside className="hidden h-screen w-72 shrink-0 flex-col overflow-hidden border-r border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-bg))] text-[hsl(var(--sidebar-foreground))] md:flex">
+        <div className="sticky top-0 z-20 border-b border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-bg))] px-5 py-5">
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[hsl(var(--panel-muted))]">
             Client Area
           </p>
         </div>
 
-        <nav className="flex-1 px-3 py-4">
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="space-y-1.5">
             {navLinks.map(({ label, href, icon: Icon }) => {
               const isActive = pathname === href || pathname.startsWith(href + '/');
@@ -113,7 +113,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
           </ul>
         </nav>
 
-        <div className="border-t border-[hsl(var(--panel-border))] px-3 py-4">
+        <div className="sticky bottom-0 z-20 border-t border-[hsl(var(--panel-border))] bg-[hsl(var(--sidebar-bg))] px-3 py-4">
           <button
             type="button"
             onClick={handleLogout}
@@ -127,7 +127,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col bg-[hsl(var(--app-bg))]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[hsl(var(--app-bg))]">
         <header className="sticky top-0 z-40 border-b border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))]/90 backdrop-blur-sm">
           <div className="flex h-16 items-center justify-end px-4 md:px-6">
             <div className="flex items-center gap-2 md:pr-2">

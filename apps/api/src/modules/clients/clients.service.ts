@@ -73,6 +73,66 @@ export class ClientsService {
     return client;
   }
 
+  async getMySummary(userId: string) {
+    const client = await this.prisma.client.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        creditBalance: true,
+      },
+    });
+
+    if (!client) {
+      return {
+        totalServices: 0,
+        activeServices: 0,
+        totalInvoices: 0,
+        overdueInvoices: 0,
+        openTickets: 0,
+        creditBalance: 0,
+      };
+    }
+
+    const now = new Date();
+
+    const [totalServices, activeServices, totalInvoices, overdueInvoices, openTickets] = await Promise.all([
+      this.prisma.service.count({
+        where: { clientId: client.id },
+      }),
+      this.prisma.service.count({
+        where: {
+          clientId: client.id,
+          status: 'Active',
+        },
+      }),
+      this.prisma.invoice.count({
+        where: { clientId: client.id },
+      }),
+      this.prisma.invoice.count({
+        where: {
+          clientId: client.id,
+          status: 'Unpaid',
+          dueDate: { lt: now },
+        },
+      }),
+      this.prisma.ticket.count({
+        where: {
+          clientId: client.id,
+          status: { in: ['Open', 'Answered', 'CustomerReply'] },
+        },
+      }),
+    ]);
+
+    return {
+      totalServices,
+      activeServices,
+      totalInvoices,
+      overdueInvoices,
+      openTickets,
+      creditBalance: Number(client.creditBalance ?? 0),
+    };
+  }
+
   async create(dto: CreateClientDto, actorId: string) {
     const existing = await this.prisma.client.findUnique({ where: { email: dto.email } });
     if (existing) throw new ConflictException('A client with this email already exists');

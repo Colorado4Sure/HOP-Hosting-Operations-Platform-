@@ -167,7 +167,7 @@ pnpm dev
 **Client Portal**
 - `/portal/dashboard`
 - `/portal/billing`
-- `/portal/services`
+- `/portal/servers`
 - `/portal/support`
 - `/portal/support/new`
 - `/portal/support/[id]`

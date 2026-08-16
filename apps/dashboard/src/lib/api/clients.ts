@@ -31,6 +31,17 @@ export const clientsApi = {
     return apiClient.get(`/clients/${id}`);
   },
 
+  getMySummary(): Promise<{
+    totalServices: number;
+    activeServices: number;
+    totalInvoices: number;
+    overdueInvoices: number;
+    openTickets: number;
+    creditBalance: number;
+  }> {
+    return apiClient.get('/clients/me/summary');
+  },
+
   createClient(data: Partial<Client>): Promise<Client> {
     return apiClient.post('/clients', data);
   },

@@ -24,6 +24,12 @@ export class ClientsController {
     return this.clientsService.findAll(query);
   }
 
+  @ApiOperation({ summary: 'Get the authenticated client summary' })
+  @Get('me/summary')
+  getMySummary(@CurrentUser() user: JwtPayload) {
+    return this.clientsService.getMySummary(user.sub);
+  }
+
   @ApiOperation({ summary: 'Get client by ID' })
   @Permissions('clients:read')
   @Get(':id')
