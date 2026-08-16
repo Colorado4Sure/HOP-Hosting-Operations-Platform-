@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { MessageSquare, CreditCard, Server, ShieldAlert, ArrowRight, Plus } from "lucide-react";
+import { MessageSquare, CreditCard, Server, ShieldAlert, ArrowRight, Plus, CircleDot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,18 +12,19 @@ import { InvoiceStatusBadge } from "@/components/features/InvoiceStatusBadge";
 import { ServiceStatusBadge } from "@/components/features/ServiceStatusBadge";
 import { TicketStatusBadge } from "@/components/features/TicketStatusBadge";
 import { clientsApi } from "@/lib/api/clients";
+import { useAuthStore } from "@/store/auth.store";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export default function PortalDashboardPage() {
+  const user = useAuthStore((state) => state.user);
   const { data: summary, isLoading } = useQuery({
     queryKey: ["portal", "summary"],
     queryFn: clientsApi.getMySummary,
   });
 
-    const statusClass = {
-    success: "bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/30",
-    warning: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
-  } as const;
+  const displayName = user?.firstName?.trim() || user?.lastName?.trim() || "User";
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   const serverRows = [
     { name: "srv-001", customer: "John Doe", ip: "103.21.244.10", resources: "2 vCPU / 4GB / 30GB", status: "Online", statusTone: "success" },
@@ -32,28 +33,61 @@ export default function PortalDashboardPage() {
     { name: "srv-004", customer: "WebCraft", ip: "103.21.244.13", resources: "6 vCPU / 120GB / 100GB", status: "Online", statusTone: "success" },
   ];
 
+  const hasUnpaidOrOverdue = (summary?.overdueInvoices ?? 0) > 0 || (summary?.totalInvoices ?? 0) > 0;
+  const hasWarnings = (summary?.overdueInvoices ?? 0) > 0 || (summary?.openTickets ?? 0) > 0 || serverRows.some((server) => server.statusTone === "warning");
+  const allDown = serverRows.every((server) => server.statusTone !== "success");
+  const systemHealth = allDown ? "critical" : hasWarnings ? "warning" : "healthy";
+
+  const systemHealthStyles = {
+    healthy: "bg-emerald-500/10 text-emerald-500 ring-emerald-500/20",
+    warning: "bg-amber-500/10 text-amber-500 ring-amber-500/20",
+    critical: "bg-red-500/10 text-red-500 ring-red-500/20",
+  } as const;
+
+  const statusClass = {
+    success: "bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/30",
+    warning: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30",
+  } as const;
+
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="My Dashboard"
-        description="Welcome back — here's what's happening."
-        action={
-          <div className="flex gap-2">
+      <div className="flex flex-col gap-4 border-b border-[hsl(var(--panel-border))] pb-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold tracking-tight text-[hsl(var(--panel-text))] sm:text-3xl">
+            {greeting}, {displayName} 👋
+          </h1>
+          <div className="flex items-center gap-2 text-sm text-[hsl(var(--panel-muted))]">
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-medium ring-1 ring-inset animate-pulse ${systemHealthStyles[systemHealth]}`}>
+              <CircleDot className="h-2.5 w-2.5 fill-current" />
+              {systemHealth === "healthy" ? "Live" : systemHealth === "warning" ? "Watch" : "Down"}
+            </span>
+            <span>
+              {systemHealth === "healthy"
+                ? "Everything is running smoothly."
+                : systemHealth === "warning"
+                  ? "Some services need attention."
+                  : "All systems are down."}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {hasUnpaidOrOverdue && (
             <Button asChild variant="outline" size="sm">
               <Link href="/portal/billing">
                 <CreditCard className="mr-1 h-4 w-4" />
                 Pay Invoice
               </Link>
             </Button>
-            <Button asChild size="sm">
-              <Link href="/portal/support/new">
-                <MessageSquare className="mr-1 h-4 w-4" />
-                Open Ticket
-              </Link>
-            </Button>
-          </div>
-        }
-      />
+          )}
+          <Button asChild size="sm">
+            <Link href="/portal/servers/new">
+              <Plus className="mr-1 h-4 w-4" />
+              Create Server
+            </Link>
+          </Button>
+        </div>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {isLoading ? (
@@ -82,7 +116,7 @@ export default function PortalDashboardPage() {
             <Card className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-[hsl(var(--panel-muted))]">
-                  Total Invoices
+                  Payments
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -123,9 +157,6 @@ export default function PortalDashboardPage() {
       <Card className="border-[hsl(var(--panel-border))] bg-[hsl(var(--panel-bg))] shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-2xl font-semibold text-[hsl(var(--panel-text))]">Recent Servers</CardTitle>
-                {/* <Button variant="ghost" size="sm" className="text-[hsl(var(--panel-muted))] hover:text-[hsl(var(--panel-text))]">
-                  <Link href="/portal/servers">View All</Link>
-                </Button> */}
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
@@ -191,7 +222,7 @@ export default function PortalDashboardPage() {
                     >
                       <Link href="/servers/new" className="inline-flex items-center gap-2">
                         <Plus className="h-3 w-3" />
-                        Create Server
+                        Launch Server
                       </Link>
                     </Button>
                   </div>

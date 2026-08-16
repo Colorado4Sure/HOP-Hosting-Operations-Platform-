@@ -5,15 +5,16 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
+  CircleDollarSign,
   CreditCard,
   Globe,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
+  Server,
   User,
   UserCircle2,
-  Users,
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,12 +34,13 @@ import { authApi } from '@/lib/api/auth';
 import { getInitials } from '@/lib/utils';
 
 const navLinks: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: 'Dashboard', href: '/portal/dashboard', icon: LayoutDashboard },
-  { label: 'Servers', href: '/portal/servers', icon: BarChart3 },
+  { label: 'Overview', href: '/portal/dashboard', icon: LayoutDashboard },
+  { label: 'Servers', href: '/portal/servers', icon: Server },
   { label: 'Domains', href: '/portal/domains', icon: Globe },
-  { label: 'Billing', href: '/portal/billing', icon: CreditCard },
-  { label: 'Support', href: '/portal/support', icon: MessageSquare },
-  { label: 'Affiliates', href: '/portal/affiliates', icon: Users },
+  { label: 'Usage', href: '/portal/usage', icon: BarChart3 },
+  { label: 'Payments', href: '/portal/billing', icon: CreditCard },
+  { label: 'Help Center', href: '/portal/support', icon: MessageSquare },
+  { label: 'Earn', href: '/portal/affiliates', icon: CircleDollarSign },
   { label: 'Account', href: '/portal/profile', icon: UserCircle2 },
 ];
 
