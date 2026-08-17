@@ -80,6 +80,7 @@ export default function LoginPage() {
             autoComplete="email"
             placeholder="you@example.com"
             {...register("email")}
+            className="text-base"
           />
           {errors.email && (
             <p className="text-xs text-destructive">{errors.email.message}</p>
@@ -102,7 +103,7 @@ export default function LoginPage() {
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               placeholder="••••••••"
-              className="pr-10"
+              className="pr-10 text-base"
               {...register("password")}
             />
             <button
